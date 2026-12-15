@@ -15,6 +15,7 @@ import {
 } from '../../shared/src/protocol.js';
 import { ServerConnection, type Welcome } from './connection.js';
 import { fetchDeck } from './deck.js';
+import { ExportError } from './google-export.js';
 import { ImageSync } from './images.js';
 import {
   DEFAULT_SETTINGS,
@@ -176,7 +177,7 @@ function onTabState(tabId: number, state: TabState): void {
   tab = state;
 
   if (prev?.presentationId !== state.presentationId) {
-    if (state.presentationId) void loadDeck(false);
+    if (state.presentationId) void loadDeck('cached');
     else {
       deck = null;
       deckStatus = 'idle';
@@ -202,7 +203,7 @@ function onTabState(tabId: number, state: TabState): void {
     Date.now() - lastAutoReload > 15_000
   ) {
     lastAutoReload = Date.now();
-    void loadDeck(true);
+    void loadDeck('notes');
   }
 
   pushState();
@@ -228,11 +229,22 @@ async function detach(): Promise<void> {
 // ---------------------------------------------------------------------------
 // Deck (notes, slide order) and images
 
-async function loadDeck(force: boolean): Promise<void> {
+/**
+ * - 'cached': use the deck already read for this presentation, if any.
+ * - 'notes':  read notes and slide list again; fetch images only for new slides.
+ * - 'all':    read everything again, images included (explicit "Reload").
+ */
+type DeckLoadMode = 'cached' | 'notes' | 'all';
+let deckRetryTimer: ReturnType<typeof setTimeout> | null = null;
+let deckRetries = 0;
+
+async function loadDeck(mode: DeckLoadMode): Promise<void> {
   const t = tab;
   if (!t?.presentationId) return;
   const presentationId = t.presentationId;
-  if (!force && deck?.presentationId === presentationId && deckStatus === 'ready') {
+  if (deckRetryTimer) clearTimeout(deckRetryTimer);
+  deckRetryTimer = null;
+  if (mode === 'cached' && deck?.presentationId === presentationId && deckStatus === 'ready') {
     images.setDeck(presentationId, t.authUser, deck.slides.map((s) => s.id), false);
     conn.send({ type: 'deck', deck });
     return;
@@ -249,13 +261,23 @@ async function loadDeck(force: boolean): Promise<void> {
     deckStatus = 'ready';
     void chrome.storage.session.set({ deck: loaded });
     conn.send({ type: 'deck', deck: loaded });
-    images.setDeck(presentationId, t.authUser, loaded.slides.map((s) => s.id), force);
+    images.setDeck(presentationId, t.authUser, loaded.slides.map((s) => s.id), mode === 'all');
+    deckRetries = 0;
   } catch (err) {
     if (seq !== deckLoadSeq) return;
     console.warn('[slides-remote] deck load failed:', err);
     deckStatus = 'error';
     deckError = (err as Error).message;
     if (deck?.presentationId !== presentationId) deck = null;
+    // Rate limits and timeouts pass: try again by itself a few times.
+    const transient = err instanceof ExportError && (err.kind === 'rate-limited' || err.kind === 'timeout' || err.kind === 'network');
+    if (transient && deckRetries < 3) {
+      deckRetries++;
+      deckRetryTimer = setTimeout(() => {
+        deckRetryTimer = null;
+        if (tab?.presentationId === presentationId) void loadDeck(mode === 'cached' ? 'notes' : mode);
+      }, 30_000 * deckRetries);
+    }
   }
   pushState();
   notifyPopup();
@@ -265,7 +287,8 @@ async function loadDeck(force: boolean): Promise<void> {
 // Slideshow window handling
 
 async function onSlideshowStarted(): Promise<void> {
-  if (deck && Date.now() - deck.loadedAt > STALE_DECK_MS) void loadDeck(true);
+  // Notes may have been edited since they were read; images are refreshed only on "Reload".
+  if (deck && Date.now() - deck.loadedAt > STALE_DECK_MS) void loadDeck('notes');
   if (!settings.fullscreenWindow || attachedTabId === null) return;
   // Slides asks for fullscreen itself; it is refused when the start came from the phone
   // (no user gesture). Then fill the screen with the browser window instead.
@@ -313,7 +336,7 @@ async function handleCommand(commandId: string, command: RemoteCommand): Promise
 async function runCommand(command: RemoteCommand): Promise<CommandResult> {
   if (command === 'refresh') {
     if (!tab?.presentationId) return { ok: false, error: 'No Google Slides presentation is open.' };
-    await loadDeck(true);
+    await loadDeck('all');
     return deckStatus === 'error' ? { ok: false, error: deckError ?? 'Reload failed.' } : { ok: true };
   }
   const tabId = attachedTabId;
@@ -386,7 +409,7 @@ async function onPopupMessage(msg: PopupToBackground): Promise<unknown> {
       conn.send({ type: 'reset-pairing' });
       return popupStatus();
     case 'popup-refresh-deck':
-      await loadDeck(true);
+      await loadDeck('all');
       return popupStatus();
   }
 }
@@ -416,6 +439,7 @@ function popupStatus(): PopupStatus {
     imagesReady: images.readyCount,
     deckStatus,
     deckError,
+    deckLoadedAt: deck && deck.presentationId === tab?.presentationId ? deck.loadedAt : null,
   };
 }
 

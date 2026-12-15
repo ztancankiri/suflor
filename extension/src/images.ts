@@ -3,7 +3,7 @@
  * (with the browser's Google session), downscaled to JPEG, uploaded to the server.
  * Slides near the one on screen are fetched first.
  */
-import { exportUrl } from './deck.js';
+import { ExportError, fetchExport } from './google-export.js';
 
 export interface SlideImage {
   mime: string;
@@ -16,9 +16,11 @@ const JPEG_QUALITY = 0.82;
 const CONCURRENCY = 2;
 
 export async function fetchSlideImage(presentationId: string, slideId: string, authUser: string | null): Promise<SlideImage> {
-  const res = await fetch(exportUrl(presentationId, 'png', authUser, { pageid: slideId }), { credentials: 'include' });
-  const type = res.headers.get('content-type') ?? '';
-  if (!res.ok || !type.startsWith('image/')) throw new Error(`slide image export failed (HTTP ${res.status})`);
+  const res = await fetchExport(presentationId, 'png', authUser, {
+    params: { pageid: slideId },
+    accept: (type) => type.startsWith('image/'),
+    timeoutMs: 60_000,
+  });
   const bitmap = await createImageBitmap(await res.blob());
   try {
     const scale = Math.min(1, MAX_WIDTH / bitmap.width);
@@ -164,12 +166,13 @@ export class ImageSync {
           const n = (this.failures.get(slideId) ?? 0) + 1;
           this.failures.set(slideId, n);
           console.warn(`[slides-remote] image ${slideId} failed (${n}x):`, err);
-          // Retry later (rate limits, transient errors), up to 3 times.
-          if (n < 3) setTimeout(() => {
+          // Retry later, up to 5 times; back off much longer when Google rate-limits.
+          const rateLimited = err instanceof ExportError && err.kind === 'rate-limited';
+          if (n < 5) setTimeout(() => {
             if (generation !== this.generation) return;
             this.queue.add(slideId);
             this.pump();
-          }, 2000 * n);
+          }, (rateLimited ? 15_000 : 2000) * n);
         })
         .finally(() => {
           this.running--;

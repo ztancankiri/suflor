@@ -62,10 +62,10 @@ The phone stays paired. Next time, open the app (or the bookmark) and it reconne
 
 - The current slide is shown large, with the previous and next slides below it. Skipped slides are left out, as in the slideshow.
 - Speaker notes scroll on their own. **A−** and **A+** change the text size, which is remembered.
-- The timer runs while the slideshow runs. Tap it twice to reset it.
+- Two timers at the top: **Total** counts from the moment the slideshow starts (each start resets it), and **Slide** counts the time on the current slide, restarting at every slide change. Both stop when the slideshow ends. Tap them twice to reset.
 - The screen stays on while you're connected (needs HTTPS, see below).
 - A Bluetooth keyboard or presentation clicker paired with the phone works too: → / PgDn / Space for next, ← / PgUp for previous.
-- The **⋯** menu has: go to slide 1, reload notes and previews (after you edit the deck), and unpair.
+- The **⋯** menu has: a switch to turn swiping on the slide on or off (remembered on the phone), go to slide 1, reload notes and previews (after you edit the deck), and unpair.
 - **Next** and **Previous** work like a clicker: they also step through animations.
 
 ### In the extension popup
@@ -138,6 +138,8 @@ The slide on screen is read from the slideshow frame's SVG, whose first group's 
 
 **Notes and slide order** come from Google's own PowerPoint export (the *File → Download* URL), fetched with your session. Google names each notes shape `Google Shape;N;<slideId>:notes`, which ties notes to slide ids. Only the XML parts of the file are decompressed. See [deck.ts](extension/src/deck.ts).
 
+**Several Google accounts.** Google answers a download for an account that can't open the file with a web page instead of the file. The extension then tries each signed-in account (`authuser` 0–5) and remembers the one that works for that presentation. Rate limits (HTTP 429) are retried with a back-off. When the slideshow starts, only the notes are read again; all images are downloaded again only on **Reload**. If a refresh fails, the last notes stay in use and are marked as possibly out of date.
+
 **Slide images** come from the per-slide PNG export. They are re-encoded as ~1280 px JPEGs, the slides around the current one first, and uploaded to the server. The phone loads them over HTTP with cache-forever, content-addressed URLs.
 
 **Fullscreen.** When the slideshow is started from the phone there is no click in Chrome, so Chrome refuses the page's fullscreen request. The extension makes the browser window fullscreen instead, and restores it when the slideshow ends. You can turn this off in Settings.
@@ -197,6 +199,6 @@ pwa/src/sw.ts               service worker (app shell cache)
 | Popup says **Offline** | Start the server (`npm start`), and check the server URL in the popup's Settings. |
 | Phone can't open the address | Same Wi-Fi? Firewall allows Node.js on private networks? Some guest networks block devices from reaching each other: use a tunnel. |
 | The phone shows the wrong slide or nothing | Reload the Google Slides tab once (for tabs opened before the extension was installed or updated). |
-| "Google refused the export" | Make sure you are signed in to Google in this Chrome profile and allowed to download the file. If you use several Google accounts, open the deck from the account that owns it. |
+| "No signed-in Google account … could download this presentation" | Sign in, in this Chrome profile, to the Google account that can open the deck, and make sure downloading isn't turned off for it. The service worker console (`chrome://extensions` → *service worker*) logs each attempt with its HTTP status. |
 | Previews are missing for new slides | **⋯ → Reload notes and previews** on the phone, or **Reload** in the popup. |
 | Port 8737 is busy | Set `PORT` (server) and change the server URL in the extension's Settings. |

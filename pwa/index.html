@@ -48,7 +48,10 @@
           <h1 id="title">Slides Remote</h1>
           <p class="sub"><span id="status-dot" class="dot" data-tone="wait"></span><span id="status-text">Connecting…</span></p>
         </div>
-        <button id="timer" class="timer" type="button" aria-label="Elapsed time. Tap twice to reset.">00:00</button>
+        <button id="timer" class="timers" type="button" aria-label="Total time and time on this slide. Tap twice to reset.">
+          <span class="t-row"><span class="t-label">Total</span><span id="timer-total" class="t-val">00:00</span></span>
+          <span class="t-row"><span class="t-label">Slide</span><span id="timer-slide" class="t-val">00:00</span></span>
+        </button>
         <button id="menu-btn" class="icon-btn" type="button" aria-label="More" aria-haspopup="menu" aria-expanded="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
         </button>
@@ -113,6 +116,11 @@
       </footer>
 
       <div id="menu" class="menu" role="menu" hidden>
+        <button id="m-swipe" role="menuitemcheckbox" aria-checked="true" type="button" class="toggle">
+          <span>Swipe on the slide to change slides</span>
+          <span class="switch" aria-hidden="true"></span>
+        </button>
+        <hr />
         <button id="m-begin" role="menuitem" type="button">Go to slide 1</button>
         <button id="m-refresh" role="menuitem" type="button">Reload notes and previews</button>
         <button id="m-unpair" role="menuitem" type="button" class="danger">Unpair this phone</button>

@@ -8,18 +8,9 @@
  */
 import { strFromU8, unzipSync } from 'fflate';
 import type { DeckInfo, SlideInfo } from '../../shared/src/protocol.js';
+import { fetchExport } from './google-export.js';
 
-export function exportUrl(
-  presentationId: string,
-  format: 'pptx' | 'png',
-  authUser: string | null,
-  params: Record<string, string> = {},
-): string {
-  const url = new URL(`https://docs.google.com/presentation/d/${encodeURIComponent(presentationId)}/export/${format}`);
-  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
-  if (authUser) url.searchParams.set('authuser', authUser);
-  return url.href;
-}
+export { exportUrl } from './google-export.js';
 
 export async function fetchDeck(
   presentationId: string,
@@ -27,20 +18,10 @@ export async function fetchDeck(
   authUser: string | null,
   fallbackIds: string[],
 ): Promise<DeckInfo> {
-  let res: Response;
-  try {
-    res = await fetch(exportUrl(presentationId, 'pptx', authUser), { credentials: 'include' });
-  } catch (err) {
-    throw new Error(`Could not reach Google Slides: ${(err as Error).message}`);
-  }
-  const type = res.headers.get('content-type') ?? '';
-  if (!res.ok || type.includes('text/html')) {
-    throw new Error(
-      res.status === 401 || res.status === 403 || type.includes('text/html')
-        ? 'Google refused the export. Check that you are signed in and allowed to download this presentation.'
-        : `Google Slides export failed (HTTP ${res.status}).`,
-    );
-  }
+  const res = await fetchExport(presentationId, 'pptx', authUser, {
+    accept: (type) => !type.includes('text/html'),
+    timeoutMs: 120_000,
+  });
   const zip = new Uint8Array(await res.arrayBuffer());
   return parsePptx(zip, { presentationId, title, fallbackIds });
 }

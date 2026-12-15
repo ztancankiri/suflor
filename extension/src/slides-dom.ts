@@ -41,9 +41,23 @@ export function authUserFromUrl(url: string): string | null {
   }
 }
 
+function visiblePresentIframe(doc: Document): HTMLIFrameElement | null {
+  const iframe = doc.querySelector<HTMLIFrameElement>(SEL.presentIframe);
+  return iframe && (iframe.offsetWidth > 0 || iframe.offsetHeight > 0) ? iframe : null;
+}
+
 /**
- * The document showing the running slideshow, or null if none is running.
- * It may show no slide (the black "end of presentation" screen, or still loading).
+ * The slideshow is running. Slides creates its frame and then reloads it, so the
+ * frame briefly has no document: only the frame itself says whether it runs.
+ */
+export function slideshowRunning(doc: Document = document): boolean {
+  if (visiblePresentIframe(doc)) return true;
+  return /\/present\b/.test(doc.location.pathname) && doc.querySelector(SEL.presentedSlide) !== null;
+}
+
+/**
+ * The document showing the running slideshow, or null if none is running or its
+ * frame is between documents. It may show no slide (the black "end" screen).
  */
 export function presentationDocument(doc: Document = document): Document | null {
   const iframe = doc.querySelector<HTMLIFrameElement>(SEL.presentIframe);

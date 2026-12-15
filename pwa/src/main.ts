@@ -16,6 +16,8 @@ const ui = {
   statusDot: $('status-dot'),
   statusText: $('status-text'),
   timer: $<HTMLButtonElement>('timer'),
+  timerTotal: $('timer-total'),
+  timerSlide: $('timer-slide'),
   menuBtn: $<HTMLButtonElement>('menu-btn'),
   menu: $('menu'),
   banner: $('banner'),
@@ -37,6 +39,7 @@ const ui = {
   btnStart: $<HTMLButtonElement>('btn-start'),
   btnStartBegin: $<HTMLButtonElement>('btn-start-begin'),
   btnStop: $<HTMLButtonElement>('btn-stop'),
+  mSwipe: $<HTMLButtonElement>('m-swipe'),
   mBegin: $<HTMLButtonElement>('m-begin'),
   mRefresh: $<HTMLButtonElement>('m-refresh'),
   mUnpair: $<HTMLButtonElement>('m-unpair'),
@@ -93,7 +96,9 @@ function render(): void {
   } else if (live && p.deckStatus === 'loading' && !deck) {
     banner = 'Reading speaker notes…';
   } else if (live && p.deckStatus === 'error') {
-    banner = p.deckError ?? 'Could not read the presentation.';
+    banner = deck
+      ? `Notes may be out of date. ${p.deckError ?? ''}`.trim()
+      : (p.deckError ?? 'Could not read the presentation.');
   }
   ui.banner.hidden = banner === '';
   ui.banner.textContent = banner;
@@ -138,7 +143,7 @@ function render(): void {
   for (const b of [ui.btnPrev, ui.btnNext, ui.btnStart, ui.btnStartBegin, ui.btnStop, ui.mBegin]) b.disabled = !live;
   ui.mRefresh.disabled = !live;
 
-  updateTimer(p.presenting, p.presentationId);
+  updateTimer(p.presenting, p.currentSlideId);
   updateWakeLock(live);
 }
 
@@ -224,13 +229,27 @@ function disarmStop(): void {
   ui.btnStop.querySelector('span')!.textContent = 'Stop slideshow';
 }
 
-// Swipe on the current slide: left = next, right = previous.
+// Swipe on the current slide: left = next, right = previous. Can be turned off in the menu.
+const SWIPE_KEY = 'slides-remote:swipe';
+let swipeEnabled = localStorage.getItem(SWIPE_KEY) !== 'off';
+function applySwipe(): void {
+  ui.mSwipe.setAttribute('aria-checked', String(swipeEnabled));
+  ui.current.classList.toggle('swipe', swipeEnabled);
+  localStorage.setItem(SWIPE_KEY, swipeEnabled ? 'on' : 'off');
+}
+ui.mSwipe.addEventListener('click', () => {
+  swipeEnabled = !swipeEnabled;
+  applySwipe();
+  toast(swipeEnabled ? 'Swipe on the slide to change slides: on' : 'Swipe on the slide to change slides: off');
+});
+applySwipe();
+
 let touchStart: { x: number; y: number; t: number } | null = null;
 ui.current.addEventListener(
   'touchstart',
   (e) => {
     const t = e.changedTouches[0];
-    if (t) touchStart = { x: t.clientX, y: t.clientY, t: Date.now() };
+    if (t && swipeEnabled) touchStart = { x: t.clientX, y: t.clientY, t: Date.now() };
   },
   { passive: true },
 );
@@ -240,7 +259,7 @@ ui.current.addEventListener(
     const t = e.changedTouches[0];
     const start = touchStart;
     touchStart = null;
-    if (!t || !start || !client.state.presentation.presenting) return;
+    if (!t || !start || !swipeEnabled || !client.state.presentation.presenting) return;
     const dx = t.clientX - start.x;
     const dy = t.clientY - start.y;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - start.t < 800) {
@@ -316,19 +335,24 @@ ui.fontUp.addEventListener('click', () => {
 applyFont();
 
 // ---------------------------------------------------------------------------
-// Talk timer: runs while the slideshow runs; a short stop (< 10 min) pauses it.
+// Timers: "Total" counts from the moment the slideshow starts (every start resets it);
+// "Slide" counts time on the current slide and restarts at each slide change.
+// Both stop when the slideshow ends. Tap twice to reset.
 
-const TIMER_KEY = 'slides-remote:timer';
+const TIMER_KEY = 'slides-remote:timers';
 interface TimerState {
-  presentationId: string | null;
   startedAt: number | null;
   stoppedAt: number | null;
+  slideId: string | null;
+  slideStartedAt: number | null;
 }
+const NO_TIMER: TimerState = { startedAt: null, stoppedAt: null, slideId: null, slideStartedAt: null };
 let timer: TimerState = (() => {
   try {
-    return (JSON.parse(sessionStorage.getItem(TIMER_KEY) ?? 'null') as TimerState | null) ?? { presentationId: null, startedAt: null, stoppedAt: null };
+    const t = JSON.parse(sessionStorage.getItem(TIMER_KEY) ?? 'null') as TimerState | null;
+    return t && 'slideStartedAt' in t ? t : NO_TIMER;
   } catch {
-    return { presentationId: null, startedAt: null, stoppedAt: null };
+    return NO_TIMER;
   }
 })();
 let timerResetArmed = false;
@@ -337,33 +361,39 @@ function saveTimer(): void {
   sessionStorage.setItem(TIMER_KEY, JSON.stringify(timer));
 }
 
-function updateTimer(presenting: boolean, presentationId: string | null): void {
+function updateTimer(presenting: boolean, slideId: string | null): void {
+  const s = client.state;
+  // Only trust what the computer reports while it is connected.
+  if (!s.synced || !s.presenterOnline) return paintTimer();
   const now = Date.now();
   const running = timer.startedAt !== null && timer.stoppedAt === null;
   if (presenting && !running) {
-    const resume =
-      timer.startedAt !== null && timer.stoppedAt !== null && timer.presentationId === presentationId && now - timer.stoppedAt < 10 * 60_000;
-    timer = resume
-      ? { presentationId, startedAt: timer.startedAt! + (now - timer.stoppedAt!), stoppedAt: null }
-      : { presentationId, startedAt: now, stoppedAt: null };
+    timer = { startedAt: now, stoppedAt: null, slideId, slideStartedAt: now };
     saveTimer();
-  } else if (!presenting && running && client.state.synced && client.state.presenterOnline) {
+  } else if (presenting && slideId !== timer.slideId) {
+    timer = { ...timer, slideId, slideStartedAt: now };
+    saveTimer();
+  } else if (!presenting && running) {
     timer = { ...timer, stoppedAt: now };
     saveTimer();
   }
   paintTimer();
 }
 
-function paintTimer(): void {
-  if (timerResetArmed) return;
-  const end = timer.stoppedAt ?? Date.now();
-  const ms = timer.startedAt === null ? 0 : Math.max(0, end - timer.startedAt);
-  const total = Math.floor(ms / 1000);
+function formatDuration(from: number | null, to: number): string {
+  const total = from === null ? 0 : Math.max(0, Math.floor((to - from) / 1000));
   const h = Math.floor(total / 3600);
   const m = Math.floor((total % 3600) / 60);
   const sec = total % 60;
   const pad = (n: number) => String(n).padStart(2, '0');
-  ui.timer.textContent = h ? `${h}:${pad(m)}:${pad(sec)}` : `${pad(m)}:${pad(sec)}`;
+  return h ? `${h}:${pad(m)}:${pad(sec)}` : `${pad(m)}:${pad(sec)}`;
+}
+
+function paintTimer(): void {
+  if (timerResetArmed) return;
+  const end = timer.stoppedAt ?? Date.now();
+  ui.timerTotal.textContent = formatDuration(timer.startedAt, end);
+  ui.timerSlide.textContent = formatDuration(timer.slideStartedAt, end);
   ui.timer.classList.toggle('running', timer.startedAt !== null && timer.stoppedAt === null);
 }
 setInterval(paintTimer, 1000);
@@ -371,7 +401,8 @@ setInterval(paintTimer, 1000);
 ui.timer.addEventListener('click', () => {
   if (!timerResetArmed) {
     timerResetArmed = true;
-    ui.timer.textContent = 'Reset?';
+    ui.timerTotal.textContent = 'Reset?';
+    ui.timerSlide.textContent = 'tap';
     setTimeout(() => {
       timerResetArmed = false;
       paintTimer();
@@ -379,8 +410,9 @@ ui.timer.addEventListener('click', () => {
     return;
   }
   timerResetArmed = false;
-  const presenting = client.state.presentation.presenting;
-  timer = { presentationId: client.state.presentation.presentationId, startedAt: presenting ? Date.now() : null, stoppedAt: null };
+  const p = client.state.presentation;
+  const now = Date.now();
+  timer = p.presenting ? { startedAt: now, stoppedAt: null, slideId: p.currentSlideId, slideStartedAt: now } : NO_TIMER;
   saveTimer();
   paintTimer();
 });

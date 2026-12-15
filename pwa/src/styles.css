@@ -249,19 +249,40 @@ svg.fill {
     box-shadow: 0 0 0 0 transparent;
   }
 }
-.timer {
-  font: 600 17px/1 ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, monospace;
-  font-variant-numeric: tabular-nums;
-  padding: 8px 10px;
-  border-radius: 10px;
+.timers {
+  display: grid;
+  gap: 1px;
+  padding: 4px 8px;
   border: 0;
+  border-radius: 10px;
   background: transparent;
   color: var(--muted);
+  text-align: right;
 }
-.timer.running {
+.t-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.t-label {
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.t-val {
+  min-width: 5ch;
+  font: 600 16px/1.15 ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.timers.running .t-val {
   color: var(--text);
 }
-
+.timers.running .t-row + .t-row .t-val {
+  color: var(--accent);
+}
 .banner {
   grid-area: banner;
   margin: 0 12px 8px;
@@ -317,6 +338,9 @@ svg.fill {
 }
 .slide.current {
   border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+}
+/* Only claim horizontal gestures when swiping is on. */
+.slide.current.swipe {
   touch-action: pan-y;
 }
 .slide.current .ph.number {
@@ -454,6 +478,46 @@ svg.fill {
 }
 .menu .danger {
   color: var(--danger);
+}
+.menu hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 4px 6px;
+}
+.menu .toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.switch {
+  flex: none;
+  position: relative;
+  width: 40px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--line);
+  transition: background-color 150ms ease;
+}
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition:
+    transform 150ms ease,
+    background-color 150ms ease;
+}
+.toggle[aria-checked='true'] .switch {
+  background: var(--accent);
+}
+.toggle[aria-checked='true'] .switch::after {
+  transform: translateX(16px);
+  background: var(--accent-ink);
 }
 
 .toast {

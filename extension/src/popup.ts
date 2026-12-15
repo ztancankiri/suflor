@@ -85,11 +85,14 @@ function render(s: PopupStatus): void {
     const where = s.currentIndex !== null && s.slideCount ? `Slide ${s.currentIndex + 1} of ${s.slideCount}` : s.slideCount ? `${s.slideCount} slides` : '';
     el.deckMeta.textContent = [where, s.presenting ? 'Slideshow running' : 'Not presenting'].filter(Boolean).join(' · ');
     el.deckError.hidden = s.deckStatus !== 'error';
-    el.deckError.textContent = s.deckError ?? '';
+    el.deckError.textContent =
+      s.deckLoadedAt !== null
+        ? `Could not refresh the notes: ${s.deckError ?? 'unknown error'} Showing the copy read at ${clock(s.deckLoadedAt)}.`
+        : (s.deckError ?? '');
     el.deckAssets.textContent =
       s.deckStatus === 'loading'
         ? 'Reading notes…'
-        : s.deckStatus === 'ready'
+        : s.deckStatus === 'ready' || s.deckLoadedAt !== null
           ? `Notes ready · ${s.imagesReady}/${s.slideCount} previews`
           : '';
     el.refresh.disabled = s.deckStatus === 'loading';
@@ -99,6 +102,10 @@ function render(s: PopupStatus): void {
   if (first || document.activeElement !== el.serverUrl) el.serverUrl.value = s.settings.serverUrl;
   el.enabled.checked = s.settings.enabled;
   el.fullscreen.checked = s.settings.fullscreenWindow;
+}
+
+function clock(ms: number): string {
+  return new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
 function readSettings(): Settings {

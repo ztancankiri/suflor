@@ -14,7 +14,7 @@ import {
   type CommandResult,
   type TabCommand,
 } from './messages.js';
-import { SEL, presentationDocument } from './slides-dom.js';
+import { SEL, presentationDocument, slideshowRunning } from './slides-dom.js';
 
 const KEYS = {
   ArrowRight: 39,
@@ -93,13 +93,18 @@ async function waitFor(predicate: () => boolean, timeoutMs: number): Promise<boo
   return predicate();
 }
 
-const isPresenting = () => presentationDocument() !== null;
+const isPresenting = () => slideshowRunning();
 /** The slideshow is up and rendering a slide (ready for keys). */
 const isShowingSlide = () => presentationDocument()?.querySelector(SEL.presentedSlide) != null;
 
 async function startSlideshow(fromBeginning: boolean): Promise<CommandResult> {
   if (isPresenting()) {
-    if (fromBeginning) sendKey(slideshowTarget(presentationDocument()!), 'Home');
+    if (fromBeginning) {
+      // The slideshow frame may still be loading its document.
+      await waitFor(isShowingSlide, 3000);
+      const doc = presentationDocument();
+      if (doc) sendKey(slideshowTarget(doc), 'Home');
+    }
     return { ok: true };
   }
   if (fromBeginning) {
@@ -133,9 +138,12 @@ async function stopSlideshow(): Promise<CommandResult> {
   return { ok: false, error: 'Google Slides did not exit the slideshow.' };
 }
 
-function step(direction: 'next' | 'prev'): CommandResult {
+async function step(direction: 'next' | 'prev'): Promise<CommandResult> {
+  if (!isPresenting()) return { ok: false, error: 'The slideshow is not running. Start it first.' };
+  // Right after the start, the slideshow frame may still be loading its document.
+  if (!presentationDocument()) await waitFor(isShowingSlide, 2000);
   const doc = presentationDocument();
-  if (!doc) return { ok: false, error: 'The slideshow is not running. Start it first.' };
+  if (!doc) return { ok: false, error: 'The slideshow is still starting. Try again.' };
   // Arrow keys behave like a clicker: they also step through animations.
   sendKey(slideshowTarget(doc), direction === 'next' ? 'ArrowRight' : 'ArrowLeft');
   return { ok: true };

@@ -56,6 +56,8 @@ export interface PopupStatus {
   imagesReady: number;
   deckStatus: DeckStatus;
   deckError: string | null;
+  /** When the notes on hand were read (they stay usable if a later refresh fails). */
+  deckLoadedAt: number | null;
 }
 
 export type PopupToBackground =

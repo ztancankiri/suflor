@@ -20,6 +20,7 @@ import {
   presentationDocument,
   presentationIdFromUrl,
   presentedSlideId,
+  slideshowRunning,
   urlSlideId,
 } from './slides-dom.js';
 
@@ -54,7 +55,7 @@ function main(): void {
       presentationId: presentationIdFromUrl(location.href),
       authUser: authUserFromUrl(location.href),
       title: deckTitle(),
-      presenting: presentDoc !== null,
+      presenting: slideshowRunning(),
       currentSlideId: (presentDoc && presentedSlideId(presentDoc)) ?? urlSlideId(),
       documentFullscreen: document.fullscreenElement !== null,
       filmstripIds: filmstrip(),
