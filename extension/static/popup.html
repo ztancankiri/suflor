@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Slides Remote</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="top">
+      <img src="icons/icon-32.png" width="20" height="20" alt="" />
+      <h1>Slides Remote</h1>
+      <span id="status" class="pill" data-state="connecting">Connecting…</span>
+    </header>
+
+    <section id="offline" class="card notice" hidden>
+      <p id="offline-message"></p>
+      <p class="hint">Start the server on this computer with <code>npm start</code>, then check the server URL in Settings below.</p>
+    </section>
+
+    <section id="pairing" class="card" hidden>
+      <h2>Pair your phone</h2>
+      <div class="pair">
+        <div id="qr" class="qr" aria-label="QR code to open the remote on your phone"></div>
+        <div class="pair-text">
+          <p>Scan with your phone's camera, or open</p>
+          <p><a id="remote-url" class="url" target="_blank" rel="noreferrer"></a></p>
+          <p>and enter the code</p>
+          <p id="pair-code" class="code"></p>
+        </div>
+      </div>
+      <div class="row">
+        <span id="remotes" class="muted"></span>
+        <button id="unpair" class="link" type="button" hidden>Unpair all phones</button>
+      </div>
+      <p id="https-hint" class="hint" hidden>
+        To install the remote as an app, the phone needs an <strong>https://</strong> address. See the README, "HTTPS for the phone".
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Presentation</h2>
+      <div id="no-deck" class="muted">Open a presentation in Google Slides.</div>
+      <div id="deck" hidden>
+        <p id="deck-title" class="title"></p>
+        <p id="deck-meta" class="muted"></p>
+        <p id="deck-error" class="error" hidden></p>
+        <div class="row">
+          <span id="deck-assets" class="muted"></span>
+          <button id="refresh" class="secondary" type="button">Reload</button>
+        </div>
+      </div>
+      <button id="attach" class="primary" type="button" hidden>Control this tab</button>
+    </section>
+
+    <details class="card settings">
+      <summary>Settings</summary>
+      <form id="settings">
+        <label for="server-url">Server URL</label>
+        <div class="row">
+          <input id="server-url" type="url" placeholder="http://localhost:8737" spellcheck="false" required />
+          <button class="secondary" type="submit">Save</button>
+        </div>
+        <label class="check"><input id="enabled" type="checkbox" /> Connect to the server</label>
+        <label class="check"
+          ><input id="fullscreen" type="checkbox" /> Fill the screen when the slideshow is started from the phone</label
+        >
+      </form>
+    </details>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

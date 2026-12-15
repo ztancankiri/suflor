@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": { "lib": ["ES2023", "DOM", "DOM.Iterable", "WebWorker.ImportScripts"], "types": ["chrome", "node"] },
+  "include": ["src", "test", "build.ts", "../shared/src"]
+}

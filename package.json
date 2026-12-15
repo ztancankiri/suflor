@@ -1,0 +1,30 @@
+{
+  "name": "slides-remote",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Control Google Slides from your phone: Chrome extension + PWA + Node.js relay server",
+  "type": "module",
+  "workspaces": [
+    "server",
+    "extension",
+    "pwa"
+  ],
+  "scripts": {
+    "build": "npm run build -w server && npm run build -w extension && npm run build -w pwa",
+    "start": "npm run start -w server",
+    "dev": "concurrently -k -n server,pwa,ext -c blue,magenta,green \"npm run dev -w server\" \"npm run dev -w pwa\" \"npm run dev -w extension\"",
+    "typecheck": "tsc -p shared && npm run typecheck --workspaces",
+    "test": "npm run test -w server && npm run test -w extension",
+    "icons": "tsx scripts/generate-icons.ts"
+  },
+  "engines": {
+    "node": ">=22.9"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2"
+  }
+}
