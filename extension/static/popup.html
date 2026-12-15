@@ -32,6 +32,14 @@
         <span id="remotes" class="muted"></span>
         <button id="unpair" class="link" type="button" hidden>Unpair all phones</button>
       </div>
+      <div id="unpair-confirm" class="confirm" hidden>
+        <p>Disconnect every paired phone? A new code is made, and each phone has to pair again with it.</p>
+        <div class="row">
+          <button id="unpair-cancel" class="secondary" type="button">Cancel</button>
+          <button id="unpair-yes" class="danger" type="button">Unpair</button>
+        </div>
+      </div>
+      <p id="unpair-done" class="hint" hidden>All phones were unpaired. Pair the phone you want with the new code above.</p>
       <p id="https-hint" class="hint" hidden>
         To install the remote as an app, the phone needs an <strong>https://</strong> address. See the README, "HTTPS for the phone".
       </p>

@@ -193,6 +193,19 @@ button.link {
   color: var(--bad);
   font-weight: 500;
 }
+button.danger {
+  background: var(--bad);
+  color: #fff;
+}
+.confirm {
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid var(--bad);
+  border-radius: 8px;
+}
+.confirm .row {
+  justify-content: flex-end;
+}
 button:disabled {
   opacity: 0.5;
   cursor: default;

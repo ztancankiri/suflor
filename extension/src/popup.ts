@@ -14,6 +14,10 @@ const el = {
   pairCode: $('pair-code'),
   remotes: $('remotes'),
   unpair: $<HTMLButtonElement>('unpair'),
+  unpairConfirm: $('unpair-confirm'),
+  unpairCancel: $<HTMLButtonElement>('unpair-cancel'),
+  unpairYes: $<HTMLButtonElement>('unpair-yes'),
+  unpairDone: $('unpair-done'),
   httpsHint: $('https-hint'),
   noDeck: $('no-deck'),
   deck: $('deck'),
@@ -123,9 +127,33 @@ el.refresh.addEventListener('click', async () => {
   el.refresh.disabled = true;
   render(await send({ kind: 'popup-refresh-deck' }));
 });
-el.unpair.addEventListener('click', async () => {
-  if (!confirm('Disconnect all paired phones? They will need the new code to pair again.')) return;
-  render(await send({ kind: 'popup-reset-pairing' }));
+// Confirmed inside the popup: a confirm() dialog makes Chrome close the popup, so the click did nothing.
+function showUnpairConfirm(open: boolean): void {
+  el.unpairConfirm.hidden = !open;
+  el.unpair.disabled = open;
+  if (open) {
+    el.unpairDone.hidden = true;
+    el.unpairCancel.focus();
+  }
+}
+el.unpair.addEventListener('click', () => showUnpairConfirm(true));
+el.unpairCancel.addEventListener('click', () => showUnpairConfirm(false));
+el.unpairYes.addEventListener('click', async () => {
+  el.unpairYes.disabled = true;
+  const before = current?.pairCode ?? null;
+  try {
+    let s = await send({ kind: 'popup-reset-pairing' });
+    // The server answers with a new code; wait briefly for it so the popup shows the code that works.
+    for (let i = 0; i < 20 && s.pairCode === before && s.connection === 'online'; i++) {
+      await new Promise((r) => setTimeout(r, 100));
+      s = await send({ kind: 'popup-status' });
+    }
+    render(s);
+    showUnpairConfirm(false);
+    el.unpairDone.hidden = s.pairCode === before;
+  } finally {
+    el.unpairYes.disabled = false;
+  }
 });
 el.attach.addEventListener('click', async () => {
   if (activeSlidesTabId !== null) render(await send({ kind: 'popup-attach-tab', tabId: activeSlidesTabId }));
