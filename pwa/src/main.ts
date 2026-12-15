@@ -184,7 +184,10 @@ function preload(url: string): void {
 // Use the real slide aspect ratio (decks can be 16:9, 4:3, 16:10 ...).
 ui.currentImg.addEventListener('load', () => {
   const { naturalWidth: w, naturalHeight: h } = ui.currentImg;
-  if (w && h) document.documentElement.style.setProperty('--slide-ar', `${w} / ${h}`);
+  if (w && h) {
+    document.documentElement.style.setProperty('--ar-w', String(w));
+    document.documentElement.style.setProperty('--ar-h', String(h));
+  }
 });
 
 // ---------------------------------------------------------------------------
@@ -519,6 +522,10 @@ client.onAuthFailed = (reason) => {
   }
 };
 client.onChange = render;
+
+// iOS lets pinch-zoom move the whole app around even when it is pinned to the
+// screen; the notes have their own text size buttons instead.
+document.addEventListener('gesturestart', (e) => e.preventDefault());
 
 // ---------------------------------------------------------------------------
 // Boot

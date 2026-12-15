@@ -13,8 +13,15 @@
   --wait: #f0b43c;
   --danger: #ff6b6b;
   --radius: 14px;
-  --slide-ar: 16 / 9;
+  /* Slide aspect ratio, updated from the first loaded slide image. */
+  --ar-w: 16;
+  --ar-h: 9;
   --notes-size: 20px;
+  /* Screen insets (status bar, notch, home indicator) on phones. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
   color-scheme: dark;
   -webkit-text-size-adjust: 100%;
 }
@@ -26,11 +33,19 @@ html,
 body {
   margin: 0;
   height: 100%;
+  overflow: hidden;
   background: var(--bg);
   color: var(--text);
   font: 16px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
+  touch-action: manipulation;
+}
+/* Pinned to the screen: the page itself never scrolls or bounces (iOS home-screen apps). */
+body {
+  position: fixed;
+  inset: 0;
+  height: auto;
 }
 button {
   font: inherit;
@@ -71,8 +86,9 @@ svg.fill {
 }
 
 .screen {
-  min-height: 100dvh;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  position: absolute;
+  inset: 0;
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
 }
 
 /* ---------------------------------------------------------------- Pairing */
@@ -80,6 +96,9 @@ svg.fill {
 .pair {
   display: grid;
   place-items: center;
+  /* Only the pairing screen may scroll (small landscape screens, on-screen keyboard). */
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .pair-card {
   width: min(420px, 100% - 40px);
@@ -189,8 +208,12 @@ svg.fill {
 /* ---------------------------------------------------------------- Remote */
 
 .remote {
-  height: 100dvh;
+  /* The controls keep clear of the home indicator themselves. */
+  padding-bottom: 0;
+  overflow: hidden;
   display: grid;
+  /* minmax(0, …): a long title must be cut with "…", not widen the page. */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   grid-template-areas: 'bar' 'banner' 'stage' 'controls';
 }
@@ -293,24 +316,31 @@ svg.fill {
   font-size: 14px;
 }
 
+/*
+ * Portrait: the notes keep at least a share of the height; the slides take their
+ * natural size if it fits and shrink (letterboxed) when it does not.
+ */
 .stage {
   grid-area: stage;
   display: flex;
   flex-direction: column;
   gap: 10px;
   min-height: 0;
+  overflow: hidden;
   padding: 0 12px;
 }
 .slides {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 8px;
-  flex: none;
+  flex: 0 1 auto;
+  min-height: 0;
 }
 
 .slide {
   margin: 0;
   position: relative;
-  aspect-ratio: var(--slide-ar);
+  aspect-ratio: var(--ar-w) / var(--ar-h);
   border-radius: 10px;
   overflow: hidden;
   background: var(--surface);
@@ -337,6 +367,9 @@ svg.fill {
   color: var(--faint);
 }
 .slide.current {
+  flex: 0 1 auto;
+  min-height: 72px;
+  background: #000;
   border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
 }
 /* Only claim horizontal gestures when swiping is on. */
@@ -362,20 +395,28 @@ svg.fill {
   display: none;
 }
 .neighbors {
+  flex: 0 1 auto;
+  min-height: 0;
+  /* Two slides side by side; shrinks with the current slide. */
+  aspect-ratio: calc(2 * var(--ar-w)) / var(--ar-h);
   display: grid;
   grid-template-columns: 1fr 1fr;
+  grid-template-rows: minmax(0, 1fr);
   gap: 8px;
 }
 .neighbor {
   opacity: 0.92;
+  aspect-ratio: auto;
+  min-height: 0;
+  background: #000;
 }
 .neighbor .cap {
   font-size: 11px;
 }
 
 .notes-panel {
-  flex: 1;
-  min-height: 120px;
+  flex: 1 1 0;
+  min-height: max(110px, 28%);
   display: flex;
   flex-direction: column;
   background: var(--surface);
@@ -420,7 +461,7 @@ svg.fill {
   grid-area: controls;
   display: grid;
   gap: 8px;
-  padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+  padding: 10px 12px max(12px, var(--safe-bottom));
 }
 .ctl-row {
   display: grid;
@@ -451,8 +492,8 @@ svg.fill {
 
 .menu {
   position: fixed;
-  top: calc(env(safe-area-inset-top) + 56px);
-  right: calc(env(safe-area-inset-right) + 10px);
+  top: calc(var(--safe-top) + 56px);
+  right: calc(var(--safe-right) + 10px);
   z-index: 10;
   display: grid;
   min-width: 240px;
@@ -523,7 +564,7 @@ svg.fill {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(env(safe-area-inset-bottom) + 150px);
+  bottom: calc(var(--safe-bottom) + 150px);
   transform: translateX(-50%);
   z-index: 20;
   width: max-content;
@@ -571,11 +612,11 @@ svg.fill {
   }
   .notes-panel {
     grid-area: notes;
-    margin: 0 12px 12px 0;
+    margin: 0 12px max(12px, var(--safe-bottom)) 0;
     min-height: 0;
   }
   .controls {
-    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    padding-bottom: max(12px, var(--safe-bottom));
   }
   .btn.big {
     min-height: 56px;
