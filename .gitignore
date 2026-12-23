@@ -1,6 +1,37 @@
+# Dependencies
 node_modules/
+
+# Build output
 dist/
+*.tsbuildinfo
+*.zip
+*.crx
+
+# Secrets and local configuration
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+certs/
+
+# Logs, coverage and caches
 *.log
+coverage/
+.cache/
+.vite/
+
+# Test artifacts
 .playwright-mcp/
-certs/*.pem
+playwright-report/
+test-results/
+
+# Editors, AI tools and operating systems
+.vscode/
+.idea/
+.serena/
+.claude/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

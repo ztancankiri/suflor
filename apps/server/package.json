@@ -1,0 +1,22 @@
+{
+  "name": "@deckwand/server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsx build.ts",
+    "start": "node --env-file-if-exists=.env dist/index.js",
+    "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --import tsx test/*.test.ts"
+  },
+  "devDependencies": {
+    "@deckwand/protocol": "*",
+    "@types/express": "^5.0.6",
+    "@types/ws": "^8.18.2"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "ws": "^8.23.2"
+  }
+}

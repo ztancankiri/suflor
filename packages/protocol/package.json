@@ -1,0 +1,11 @@
+{
+  "name": "@deckwand/protocol",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Message types and helpers shared by the extension, the server and the phone app",
+  "type": "module",
+  "exports": "./src/protocol.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

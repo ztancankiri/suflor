@@ -149,12 +149,12 @@ function encodePng(w: number, h: number, rgba: Buffer): Buffer {
 
 const root = path.resolve(import.meta.dirname, '..');
 const targets: { file: string; size: number; maskable?: boolean }[] = [
-  ...[16, 32, 48, 128].map((size) => ({ file: `extension/static/icons/icon-${size}.png`, size })),
-  { file: 'pwa/public/icons/icon-192.png', size: 192 },
-  { file: 'pwa/public/icons/icon-512.png', size: 512 },
-  { file: 'pwa/public/icons/icon-maskable-512.png', size: 512, maskable: true },
+  ...[16, 32, 48, 128].map((size) => ({ file: `apps/extension/static/icons/icon-${size}.png`, size })),
+  { file: 'apps/pwa/public/icons/icon-192.png', size: 192 },
+  { file: 'apps/pwa/public/icons/icon-512.png', size: 512 },
+  { file: 'apps/pwa/public/icons/icon-maskable-512.png', size: 512, maskable: true },
   // iOS draws its own rounded corners and ignores transparency: use the full-bleed variant.
-  { file: 'pwa/public/icons/apple-touch-icon.png', size: 180, maskable: true },
+  { file: 'apps/pwa/public/icons/apple-touch-icon.png', size: 180, maskable: true },
 ];
 for (const t of targets) {
   const out = path.join(root, t.file);

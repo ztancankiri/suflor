@@ -1,7 +1,13 @@
 **/node_modules
 **/dist
-.git
-.env
 **/.env
-certs
+**/.env.*
+**/*.pem
+**/*.key
+.git
+.serena
+.claude
+.vscode
 .playwright-mcp
+certs
+docs

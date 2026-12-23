@@ -1,0 +1,20 @@
+# Builds and runs the Deckwand server and phone app:  docker compose up -d --build
+#
+# Installing the phone app needs HTTPS: put a reverse proxy or tunnel in front of port 8737,
+# then set PUBLIC_URL to its address and TRUST_PROXY to 1 (in the shell or a .env file).
+
+name: deckwand
+
+services:
+  app:
+    build: .
+    image: deckwand:latest
+    restart: unless-stopped
+    environment:
+      PORT: 8737
+      # Take the client IP and https from X-Forwarded-* headers. Only behind a proxy or tunnel.
+      TRUST_PROXY: ${TRUST_PROXY:-}
+      # The address phones open, e.g. https://remote.example.com
+      PUBLIC_URL: ${PUBLIC_URL:-}
+    ports:
+      - "8737:8737"
