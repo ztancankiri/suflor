@@ -136,6 +136,12 @@ After rebuilding the extension, reload it on `chrome://extensions`.
 | Previews are missing for new slides | **⋯ → Reload notes and previews** on the phone, or **Reload** in the popup. |
 | Port 8737 is busy | Set `PORT` (server) and change the server URL in the extension's Settings. |
 
+## License
+
+Suflor was created by **ztancankiri** and is licensed under the [Apache License 2.0](LICENSE).
+
+You may use, change and share it, also commercially. If you distribute Suflor or something built from it, include the license, keep the copyright notices, pass on the attribution in [NOTICE](NOTICE), and mark the files you changed.
+
 ---
 
 Suflor is an independent project, not affiliated with or endorsed by Google. Google Slides and Chrome are trademarks of Google LLC.
