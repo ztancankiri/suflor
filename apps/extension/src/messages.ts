@@ -1,5 +1,5 @@
 /** Messages between the extension's own parts (content script, popup, service worker). */
-import type { DeckStatus, RemoteCommand } from '@deckwand/protocol';
+import type { DeckStatus, RemoteCommand } from '@suflor/protocol';
 
 /** Commands the content script executes inside the Slides tab. */
 export type TabCommand = Exclude<RemoteCommand, 'refresh'>;
@@ -71,8 +71,8 @@ export type PopupToBackground =
 export type BackgroundBroadcast = { kind: 'status-changed' };
 
 /** DOM event names used between content.ts (isolated world) and page-bridge.ts (MAIN world). */
-export const BRIDGE_COMMAND_EVENT = '__deckwand_command';
-export const BRIDGE_RESULT_EVENT = '__deckwand_result';
+export const BRIDGE_COMMAND_EVENT = '__suflor_command';
+export const BRIDGE_RESULT_EVENT = '__suflor_result';
 
 export interface BridgeCommand {
   id: string;

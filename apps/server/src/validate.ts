@@ -1,4 +1,4 @@
-import type { DeckInfo, DeckStatus, PresentationState, SlideInfo } from '@deckwand/protocol';
+import type { DeckInfo, DeckStatus, PresentationState, SlideInfo } from '@suflor/protocol';
 
 /** Google Slides object ids ("p", "g2a1b3c4d5e_0_12", "SLIDES_API123_0", ...). */
 export const SLIDE_ID_RE = /^[A-Za-z0-9_.:-]{1,128}$/;

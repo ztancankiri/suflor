@@ -7,7 +7,7 @@
  * which maps each PPTX slide back to its Slides page object id.
  */
 import { strFromU8, unzipSync } from 'fflate';
-import type { DeckInfo, SlideInfo } from '@deckwand/protocol';
+import type { DeckInfo, SlideInfo } from '@suflor/protocol';
 import { fetchExport } from './google-export.js';
 
 export { exportUrl } from './google-export.js';

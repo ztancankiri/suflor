@@ -1,5 +1,5 @@
 {
-  "name": "@deckwand/pwa",
+  "name": "@suflor/pwa",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.sw.json"
   },
   "devDependencies": {
-    "@deckwand/protocol": "*",
+    "@suflor/protocol": "*",
     "vite": "^8.4.3"
   }
 }

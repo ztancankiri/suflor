@@ -12,7 +12,7 @@ import {
   type PresentationState,
   type RemoteCommand,
   type ServerToPresenter,
-} from '@deckwand/protocol';
+} from '@suflor/protocol';
 import { ServerConnection, type Welcome } from './connection.js';
 import { fetchDeck } from './deck.js';
 import { ExportError } from './google-export.js';
@@ -265,7 +265,7 @@ async function loadDeck(mode: DeckLoadMode): Promise<void> {
     deckRetries = 0;
   } catch (err) {
     if (seq !== deckLoadSeq) return;
-    console.warn('[deckwand] deck load failed:', err);
+    console.warn('[suflor] deck load failed:', err);
     deckStatus = 'error';
     deckError = (err as Error).message;
     if (deck?.presentationId !== presentationId) deck = null;
@@ -303,7 +303,7 @@ async function onSlideshowStarted(): Promise<void> {
     await chrome.storage.session.set({ fullscreenRestore });
     await chrome.windows.update(win.id, { state: 'fullscreen' });
   } catch (err) {
-    console.warn('[deckwand] could not make the window fullscreen:', err);
+    console.warn('[suflor] could not make the window fullscreen:', err);
   }
 }
 
@@ -464,10 +464,10 @@ function updateBadge(): void {
   void chrome.action.setBadgeBackgroundColor({ color: online ? '#2f9e6b' : '#d9534f' });
   void chrome.action.setTitle({
     title: !enabled
-      ? 'Deckwand (off)'
+      ? 'Suflor (off)'
       : online
-        ? `Deckwand: ${remotes} phone${remotes === 1 ? '' : 's'} connected`
-        : `Deckwand: ${conn.error ?? 'connecting...'}`,
+        ? `Suflor: ${remotes} phone${remotes === 1 ? '' : 's'} connected`
+        : `Suflor: ${conn.error ?? 'connecting...'}`,
   });
 }
 

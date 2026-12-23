@@ -8,7 +8,7 @@ export {}; // a module, so `self` below can be re-typed
 declare const self: ServiceWorkerGlobalScope;
 declare const __BUILD_ID__: string;
 
-const CACHE = `deckwand-${__BUILD_ID__}`;
+const CACHE = `suflor-${__BUILD_ID__}`;
 const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {

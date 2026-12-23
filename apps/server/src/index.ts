@@ -3,7 +3,7 @@ import https from 'node:https';
 import type { IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { WebSocketServer } from 'ws';
-import { MAX_FRAME_BYTES, WS_PATH } from '@deckwand/protocol';
+import { MAX_FRAME_BYTES, WS_PATH } from '@suflor/protocol';
 import { isLoopbackHost, lanAddresses, loadConfig, pwaBuilt } from './config.js';
 import { createApp } from './http.js';
 import { Hub } from './hub.js';
@@ -62,7 +62,7 @@ const sweeper = setInterval(() => {
 }, 10 * 60_000);
 
 server.listen(config.port, config.host, () => {
-  const lines = [`Deckwand server listening on ${scheme}://${config.host}:${config.port}`];
+  const lines = [`Suflor server listening on ${scheme}://${config.host}:${config.port}`];
   lines.push(`  Extension "Server URL":  ${scheme}://localhost:${config.port}`);
   const urls = config.publicUrl ? [config.publicUrl] : lanAddresses().map((ip) => `${scheme}://${ip}:${config.port}`);
   for (const url of urls) lines.push(`  Phone app:               ${url}`);

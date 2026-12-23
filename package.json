@@ -1,5 +1,5 @@
 {
-  "name": "deckwand",
+  "name": "suflor",
   "version": "1.0.0",
   "private": true,
   "description": "Control Google Slides from your phone: Chrome extension + PWA + Node.js relay server",
@@ -10,8 +10,8 @@
   ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",
-    "start": "npm run start -w @deckwand/server",
-    "dev": "concurrently -k -n server,pwa,ext -c blue,magenta,green \"npm run dev -w @deckwand/server\" \"npm run dev -w @deckwand/pwa\" \"npm run dev -w @deckwand/extension\"",
+    "start": "npm run start -w @suflor/server",
+    "dev": "concurrently -k -n server,pwa,ext -c blue,magenta,green \"npm run dev -w @suflor/server\" \"npm run dev -w @suflor/pwa\" \"npm run dev -w @suflor/extension\"",
     "typecheck": "npm run typecheck --workspaces",
     "test": "npm run test --workspaces --if-present",
     "icons": "tsx scripts/generate-icons.ts"

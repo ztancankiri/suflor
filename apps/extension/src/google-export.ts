@@ -81,7 +81,7 @@ export async function fetchExport(
     void res.body?.cancel();
     const finalHost = safeHost(res.url);
     console.warn(
-      `[deckwand] ${format} export with authuser=${account ?? '(none)'}: HTTP ${res.status}, ${type || 'no type'}, from ${finalHost}`,
+      `[suflor] ${format} export with authuser=${account ?? '(none)'}: HTTP ${res.status}, ${type || 'no type'}, from ${finalHost}`,
     );
     if (res.status === 429) {
       throw new ExportError('Google is limiting downloads right now (HTTP 429). Retrying shortly.', 'rate-limited', 429);

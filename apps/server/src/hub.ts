@@ -8,7 +8,7 @@ import {
   type AuthFailure,
   type ServerToPresenter,
   type ServerToRemote,
-} from '@deckwand/protocol';
+} from '@suflor/protocol';
 import { RateLimiter } from './rate-limit.js';
 import type { Session, SessionManager } from './sessions.js';
 import {

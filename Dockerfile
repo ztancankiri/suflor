@@ -1,5 +1,5 @@
-# Deckwand server + phone app (PWA) in one image.
-# The Chrome extension is not part of the image: build it locally (npm run build -w @deckwand/extension).
+# Suflor server + phone app (PWA) in one image.
+# The Chrome extension is not part of the image: build it locally (npm run build -w @suflor/extension).
 
 FROM node:24-alpine AS manifests
 WORKDIR /app
@@ -15,11 +15,11 @@ COPY tsconfig.base.json ./
 COPY packages packages
 COPY apps/server apps/server
 COPY apps/pwa apps/pwa
-RUN npm run build -w @deckwand/server && npm run build -w @deckwand/pwa
+RUN npm run build -w @suflor/server && npm run build -w @suflor/pwa
 
 FROM manifests
 ENV NODE_ENV=production
-RUN npm ci --omit=dev --workspace @deckwand/server --no-audit --no-fund && npm cache clean --force
+RUN npm ci --omit=dev --workspace @suflor/server --no-audit --no-fund && npm cache clean --force
 COPY --from=build /app/apps/server/dist apps/server/dist
 COPY --from=build /app/apps/pwa/dist apps/pwa/dist
 USER node

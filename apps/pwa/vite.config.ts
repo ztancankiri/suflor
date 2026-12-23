@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 
 const buildId = Date.now().toString(36);
-const server = process.env.DECKWAND_SERVER ?? 'http://localhost:8737';
+const server = process.env.SUFLOR_SERVER ?? 'http://localhost:8737';
 
 export default defineConfig({
   define: {
@@ -23,7 +23,7 @@ export default defineConfig({
     },
   },
   server: {
-    // `npm run serve -w @deckwand/pwa` for UI work with hot reload; the relay server must run too.
+    // `npm run serve -w @suflor/pwa` for UI work with hot reload; the relay server must run too.
     fs: { allow: ['../..'] },
     proxy: {
       '/ws': { target: server.replace(/^http/, 'ws'), ws: true },

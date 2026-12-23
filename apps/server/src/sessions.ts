@@ -5,7 +5,7 @@ import {
   type DeckInfo,
   type ImageVersions,
   type PresentationState,
-} from '@deckwand/protocol';
+} from '@suflor/protocol';
 import { SESSION_ID_RE } from './validate.js';
 
 export interface StoredImage {

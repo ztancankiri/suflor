@@ -1,6 +1,6 @@
 # Architecture
 
-Deckwand has three parts that talk over WebSockets, using the message types in [protocol.ts](../packages/protocol/src/protocol.ts).
+Suflor has three parts that talk over WebSockets, using the message types in [protocol.ts](../packages/protocol/src/protocol.ts).
 
 ```
  Chrome on your computer                     Node.js server                 Phone

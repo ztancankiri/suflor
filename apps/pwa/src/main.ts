@@ -1,5 +1,5 @@
 import './styles.css';
-import { slideImagePath, visibleSlides, type AuthFailure, type RemoteCommand, type SlideInfo } from '@deckwand/protocol';
+import { slideImagePath, visibleSlides, type AuthFailure, type RemoteCommand, type SlideInfo } from '@suflor/protocol';
 import { RemoteClient } from './client.js';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -66,8 +66,8 @@ function render(): void {
   const cur: SlideInfo | null = index >= 0 ? slides[index]! : null;
   const live = s.synced && s.presenterOnline && p.attached;
 
-  ui.title.textContent = (live && p.title) || 'Deckwand';
-  document.title = live && p.title ? `${p.title} · Remote` : 'Deckwand';
+  ui.title.textContent = (live && p.title) || 'Suflor';
+  document.title = live && p.title ? `${p.title} · Remote` : 'Suflor';
 
   // Status line
   let tone: 'ok' | 'live' | 'wait' | 'bad' = 'wait';
@@ -90,7 +90,7 @@ function render(): void {
   // Banner
   let banner = '';
   if (s.synced && !s.presenterOnline) {
-    banner = 'Waiting for your computer. Make sure Chrome is running and the Deckwand extension says "Connected".';
+    banner = 'Waiting for your computer. Make sure Chrome is running and the Suflor extension says "Connected".';
   } else if (s.synced && !p.attached) {
     banner = 'Open your presentation in Google Slides in Chrome on your computer.';
   } else if (live && p.deckStatus === 'loading' && !deck) {
@@ -233,7 +233,7 @@ function disarmStop(): void {
 }
 
 // Swipe on the current slide: left = next, right = previous. Can be turned off in the menu.
-const SWIPE_KEY = 'deckwand:swipe';
+const SWIPE_KEY = 'suflor:swipe';
 let swipeEnabled = localStorage.getItem(SWIPE_KEY) !== 'off';
 function applySwipe(): void {
   ui.mSwipe.setAttribute('aria-checked', String(swipeEnabled));
@@ -320,7 +320,7 @@ ui.mUnpair.addEventListener('click', () => {
 });
 
 // Notes font size
-const FONT_KEY = 'deckwand:notes-font';
+const FONT_KEY = 'suflor:notes-font';
 let fontSize = Number(localStorage.getItem(FONT_KEY)) || 20;
 function applyFont(): void {
   fontSize = Math.min(44, Math.max(13, fontSize));
@@ -342,7 +342,7 @@ applyFont();
 // "Slide" counts time on the current slide and restarts at each slide change.
 // Both stop when the slideshow ends. Tap twice to reset.
 
-const TIMER_KEY = 'deckwand:timers';
+const TIMER_KEY = 'suflor:timers';
 interface TimerState {
   startedAt: number | null;
   stoppedAt: number | null;

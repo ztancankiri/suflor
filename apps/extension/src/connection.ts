@@ -5,7 +5,7 @@ import {
   parseFrame,
   type PresenterToServer,
   type ServerToPresenter,
-} from '@deckwand/protocol';
+} from '@suflor/protocol';
 import type { ConnectionStatus } from './messages.js';
 
 export type Welcome = Extract<ServerToPresenter, { type: 'welcome' }>;
@@ -116,7 +116,7 @@ export class ServerConnection {
         this.hooks.onWelcome(msg);
         return;
       }
-      if (msg.type === 'error') console.warn('[deckwand] server:', msg.message);
+      if (msg.type === 'error') console.warn('[suflor] server:', msg.message);
       this.hooks.onMessage(msg);
     };
 

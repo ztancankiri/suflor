@@ -11,7 +11,7 @@ import {
   type RemoteCommand,
   type RemoteToServer,
   type ServerToRemote,
-} from '@deckwand/protocol';
+} from '@suflor/protocol';
 
 export interface Credentials {
   sessionId: string;
@@ -35,7 +35,7 @@ export interface CommandOutcome {
   error?: string;
 }
 
-const CREDS_KEY = 'deckwand:credentials';
+const CREDS_KEY = 'suflor:credentials';
 const PING_MS = 15_000;
 /** No frame for this long means the socket is dead (phones drop them silently). */
 const STALE_MS = 40_000;

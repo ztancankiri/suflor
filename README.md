@@ -2,9 +2,9 @@
 
 <img src="apps/pwa/public/icons/icon-192.png" width="88" alt="">
 
-# Deckwand
+# Suflor
 
-**Control Google Slides from your phone, with your speaker notes in your hand.**
+**Your slides and speaker notes, whispered to your phone.**
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)
 ![Chrome 116+](https://img.shields.io/badge/Chrome-116%2B-4285f4?logo=googlechrome&logoColor=white)
@@ -17,7 +17,9 @@
 
 </div>
 
-Deckwand is a Chrome extension, a phone web app and a small server you run yourself. It uses the Google login you already have in Chrome, so there is no Google Cloud project, API key or OAuth setup.
+Suflor lets you control Google Slides from your phone and read your speaker notes there while you present. It is named after the *suflör*, Turkish for the theatre prompter who whispers actors their lines.
+
+It is a Chrome extension, a phone web app and a small server you run yourself. It uses the Google login you already have in Chrome, so there is no Google Cloud project, API key or OAuth setup.
 
 ## Features
 
@@ -47,11 +49,11 @@ You need [Node.js](https://nodejs.org) 22.9 or newer and Google Chrome 116 or ne
 
    On Windows, allow Node.js through the firewall on private networks when asked, so the phone can reach it.
 
-2. **Load the extension.** Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose `apps/extension/dist`. Pin Deckwand to the toolbar.
+2. **Load the extension.** Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose `apps/extension/dist`. Pin Suflor to the toolbar.
 
 3. **Open a presentation** in Google Slides.
 
-4. **Pair your phone.** Click the Deckwand icon and scan the QR code. The phone and the computer must be on the same network, unless you use a tunnel.
+4. **Pair your phone.** Click the Suflor icon and scan the QR code. The phone and the computer must be on the same network, unless you use a tunnel.
 
 5. **Present.** Tap **Start slideshow** on the phone.
 
@@ -71,7 +73,7 @@ The remote works in the phone's browser over plain `http://`. To **install it as
 
 **In the extension popup**
 
-- **Control this tab** chooses the presentation when several are open. Otherwise Deckwand follows the one you're using.
+- **Control this tab** chooses the presentation when several are open. Otherwise Suflor follows the one you're using.
 - **Reload** reads the notes and slide images again.
 - **Unpair all phones** disconnects every phone and makes a new code.
 - **Settings** has the server URL and the fullscreen option.
@@ -114,14 +116,14 @@ scripts/        icon generator
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Rebuilds all three parts on change |
-| `npm run serve -w @deckwand/pwa` | Runs the phone app with hot reload (the server must run too) |
+| `npm run serve -w @suflor/pwa` | Runs the phone app with hot reload (the server must run too) |
 | `npm run typecheck` | Checks types in every package |
 | `npm test` | Runs the server and extension tests |
 | `npm run icons` | Regenerates the icons |
 
 After rebuilding the extension, reload it on `chrome://extensions`.
 
-[Architecture](docs/architecture.md) explains how Deckwand drives Google Slides, reads notes and pairs phones.
+[Architecture](docs/architecture.md) explains how Suflor drives Google Slides, reads notes and pairs phones.
 
 ## Troubleshooting
 
@@ -136,4 +138,4 @@ After rebuilding the extension, reload it on `chrome://extensions`.
 
 ---
 
-Deckwand is an independent project, not affiliated with or endorsed by Google. Google Slides and Chrome are trademarks of Google LLC.
+Suflor is an independent project, not affiliated with or endorsed by Google. Google Slides and Chrome are trademarks of Google LLC.

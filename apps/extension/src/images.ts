@@ -165,7 +165,7 @@ export class ImageSync {
           if (generation !== this.generation) return;
           const n = (this.failures.get(slideId) ?? 0) + 1;
           this.failures.set(slideId, n);
-          console.warn(`[deckwand] image ${slideId} failed (${n}x):`, err);
+          console.warn(`[suflor] image ${slideId} failed (${n}x):`, err);
           // Retry later, up to 5 times; back off much longer when Google rate-limits.
           const rateLimited = err instanceof ExportError && err.kind === 'rate-limited';
           if (n < 5) setTimeout(() => {

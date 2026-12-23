@@ -1,5 +1,5 @@
 {
-  "name": "@deckwand/extension",
+  "name": "@suflor/extension",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -14,7 +14,7 @@
     "qrcode-generator": "^2.0.4"
   },
   "devDependencies": {
-    "@deckwand/protocol": "*",
+    "@suflor/protocol": "*",
     "@types/chrome": "^0.3.10"
   }
 }

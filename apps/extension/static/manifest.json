@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Deckwand",
+  "name": "Suflor",
   "version": "1.0.0",
   "description": "Control Google Slides from your phone: start/stop, next/previous, speaker notes and slide previews.",
   "minimum_chrome_version": "116",
@@ -25,7 +25,7 @@
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Deckwand",
+    "default_title": "Suflor",
     "default_icon": {
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png",

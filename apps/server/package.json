@@ -1,5 +1,5 @@
 {
-  "name": "@deckwand/server",
+  "name": "@suflor/server",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
     "test": "node --test --import tsx test/*.test.ts"
   },
   "devDependencies": {
-    "@deckwand/protocol": "*",
+    "@suflor/protocol": "*",
     "@types/express": "^5.0.6",
     "@types/ws": "^8.18.2"
   },

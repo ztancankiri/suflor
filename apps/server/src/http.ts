@@ -1,6 +1,6 @@
 import path from 'node:path';
 import express, { type Request, type Response } from 'express';
-import { PROTOCOL_VERSION } from '@deckwand/protocol';
+import { PROTOCOL_VERSION } from '@suflor/protocol';
 import { pwaBuilt, type ServerConfig } from './config.js';
 import type { SessionManager } from './sessions.js';
 import { SESSION_ID_RE, SLIDE_ID_RE } from './validate.js';

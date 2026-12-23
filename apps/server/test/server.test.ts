@@ -9,7 +9,7 @@ import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import WebSocket from 'ws';
-import { PROTOCOL_VERSION, slideImagePath, type DeckInfo, type PresentationState } from '@deckwand/protocol';
+import { PROTOCOL_VERSION, slideImagePath, type DeckInfo, type PresentationState } from '@suflor/protocol';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PORT = 41000 + Math.floor(Math.random() * 2000);
