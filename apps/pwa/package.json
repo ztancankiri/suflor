@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "license": "Apache-2.0",
-  "author": "Zafer Tan ÇANKIRI <ztan.cankiri@gmail.com>",
+  "author": "Zafer Tan ÇANKIRI <ztan.cankiri@gmail.com> (https://github.com/ztancankiri)",
   "type": "module",
   "scripts": {
     "build": "vite build",

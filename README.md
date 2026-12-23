@@ -138,7 +138,7 @@ After rebuilding the extension, reload it on `chrome://extensions`.
 
 ## License
 
-Suflor was created by **Zafer Tan ÇANKIRI** ([ztan.cankiri@gmail.com](mailto:ztan.cankiri@gmail.com)) and is licensed under the [Apache License 2.0](LICENSE).
+Suflor was created by **[Zafer Tan ÇANKIRI](https://github.com/ztancankiri)** ([ztan.cankiri@gmail.com](mailto:ztan.cankiri@gmail.com)) and is licensed under the [Apache License 2.0](LICENSE).
 
 You may use, change and share it, also commercially. If you distribute Suflor or something built from it, include the license, keep the copyright notices, pass on the attribution in [NOTICE](NOTICE), and mark the files you changed.
 

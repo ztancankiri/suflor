@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "license": "Apache-2.0",
-  "author": "Zafer Tan ÇANKIRI <ztan.cankiri@gmail.com>",
+  "author": "Zafer Tan ÇANKIRI <ztan.cankiri@gmail.com> (https://github.com/ztancankiri)",
   "description": "Message types and helpers shared by the extension, the server and the phone app",
   "type": "module",
   "exports": "./src/protocol.ts",
